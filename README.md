@@ -23,3 +23,12 @@ The test runs an isolated browser on a temporary loopback server. Set CHANNEL to
 - Provide a private support address, operator identity, applicable privacy notice and terms after reviewing hosting logs, retention, target markets and name clearance. The in-app explanation is a product notice.
 - Shared links are readable, editable snapshots. Limits are 30 people, 100 items, 80 UTF-16 units per name and 32,768 characters per URL. Some messaging apps may truncate shorter links. Existing drafts and links outside these limits cannot load. Reset erases only the local draft.
 - Expiry, revocation and verified authorship require a different sharing design. Before enabling remote error reporting, exclude bill data, URL fragments and form values. No telemetry is enabled here.
+
+## Private storage
+
+The one-time setup in `database/countr.sql` is already applied to production. Use it only on a fresh Supabase database. It creates private bills and groups linked to Supabase Auth users. Clients supply title and payload. The database assigns ownership. Deleting an Auth user cascades to their records. The calculator still uses local drafts until sign-in and cloud controls are integrated.
+
+Run the storage tests from the repository root with Node.js. They use disposable in-memory PostgreSQL with simulated Auth users and never connect to production.
+
+    npm install --no-save --package-lock=false --ignore-scripts @electric-sql/pglite@0.6.4 playwright-core@1.66.1
+    node tests/storage.mjs
