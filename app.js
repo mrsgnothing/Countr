@@ -268,7 +268,10 @@ function clearLink() {
   $("shareLink").value = "";
   $("shareNote").textContent = "";
 }
-function loadBill(reset = false) {
+let cloudCopy = false;
+function loadBill(reset = false, copy = null) {
+  cloudCopy = Boolean(copy);
+  $("cloudEditing").hidden = !cloudCopy;
   let d = null;
   shared = location.hash.startsWith("#split=");
   $("storage").textContent = storageMessage;
@@ -277,9 +280,11 @@ function loadBill(reset = false) {
       ? location.href.length <= MAX_LINK
         ? decodeURIComponent(location.hash.slice(7))
         : ""
-      : reset
-        ? null
-        : localStorage.getItem(key);
+      : copy
+        ? JSON.stringify(copy)
+        : reset
+          ? null
+          : localStorage.getItem(key);
     if (raw !== null) {
       if (raw.length > 100000) throw Error();
       d = JSON.parse(raw);
@@ -290,6 +295,9 @@ function loadBill(reset = false) {
     $("storage").textContent =
       "Could not load your draft. Editing may replace it.";
   }
+  if (cloudCopy)
+    $("storage").textContent =
+      "Editing a copy. Save to cloud before leaving. Your local draft is unchanged.";
   clearLink();
   $("warning").hidden = !shared;
   $("message").textContent = d
@@ -330,6 +338,7 @@ function edit() {
   if (shared) return;
   clearLink();
   calculate();
+  if (cloudCopy) return;
   try {
     const data = snapshot();
     if (!valid(data)) throw Error();
@@ -356,6 +365,11 @@ panel.addEventListener("click", (e) => {
   edit();
 });
 $("resetBill").onclick = () => {
+  if (cloudCopy) {
+    if (confirm("Discard this working copy and return to your local draft?"))
+      loadBill();
+    return;
+  }
   if (shared || !confirm("Clear this bill and its saved draft?")) return;
   loadBill(true);
   try {

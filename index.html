@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://amnuwuhbkvljprrtkxdr.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -45,9 +45,74 @@
         <div class="brand">
           <span class="mark" aria-hidden="true">/</span><span>Countr</span>
         </div>
-        <span class="top-label">A little clarity goes a long way</span>
+        <button id="account" class="primary" hidden>Log in</button>
       </header>
       <main>
+        <dialog id="dashboard" aria-labelledby="dashTitle">
+          <div class="panel-head">
+            <h2 id="dashTitle">Log in</h2>
+            <button id="closeDash" class="add">Close</button>
+          </div>
+          <p id="identity" class="hint"></p>
+          <nav id="sections" hidden aria-label="My dashboard">
+            <button data-view="bills">My bills</button
+            ><button data-view="groups">My groups</button
+            ><button data-view="profile">My account</button>
+          </nav>
+          <form id="authForm">
+            <label id="emailLabel"
+              >Email<input
+                id="authEmail"
+                autocomplete="email"
+                type="email"
+                required
+            /></label>
+            <label id="passLabel"
+              >Password<input
+                id="authPass"
+                type="password"
+                autocomplete="current-password"
+                required
+            /></label>
+            <button class="primary" id="submitAuth">Log in</button>
+          </form>
+          <div id="authLinks" class="actions">
+            <button id="signup" class="add">Create account</button
+            ><button id="forgot" class="add">Forgot password?</button
+            ><button id="guest" class="add">Continue as guest</button>
+          </div>
+          <section id="library" hidden>
+            <p id="saveHint" class="hint"></p>
+            <form id="saveForm">
+              <label
+                ><span id="titleLabel">Bill name</span
+                ><input id="recordTitle" maxlength="100" required /></label
+              ><button id="saveCloud" class="primary">Save</button>
+            </form>
+            <div class="actions">
+              <button class="add" id="refresh">Refresh</button
+              ><button class="add" id="more" hidden>Load more</button>
+            </div>
+            <div id="records"></div>
+          </section>
+          <section id="profile" hidden>
+            <form id="nameForm">
+              <label
+                >Display name<input
+                  id="displayName"
+                  autocomplete="nickname"
+                  maxlength="80" /></label
+              ><button class="add">Save name</button>
+            </form>
+            <button id="changePassword" class="add">Change password</button
+            ><button id="logout" class="primary">Log out</button>
+          </section>
+          <p role="status" id="feedback"></p>
+        </dialog>
+        <div id="cloudEditing" hidden>
+          <span id="workingTitle"></span>
+          <button class="add" id="backDraft">Return to local draft</button>
+        </div>
         <section class="intro">
           <p class="eyebrow">The bill calculator</p>
           <h1>Split the bill.</h1>
@@ -147,6 +212,7 @@
                 if prices include tax. Charges follow each person’s share.
               </p>
             </div>
+            <button id="quickSave" class="add" hidden>Save to cloud</button>
             <div id="sharing" class="share">
               <p class="hint">
                 Anyone with the link can read or change a copy of names, amounts
@@ -186,15 +252,28 @@
         <details>
           <summary>Privacy and how to use Countr</summary>
           <p>
+            Accounts are optional. Supabase handles email and password sign-in.
+            Your session stays in this browser until sign-out or expiry. On a
+            shared device, log out and reset your local draft. Other sites on
+            the same origin may access browser storage.
+          </p>
+          <p>
+            Save sends a named copy to Supabase in Ireland. Bills include names,
+            amounts, payments and selections. Groups include names only. Delete
+            saved copies from My bills or My groups. Reset affects the current
+            workspace only. When editing a cloud copy, save again before leaving
+            or refreshing.
+          </p>
+          <p>
             Use Countr for estimates. Check totals, taxes and payments against
             your receipt. Countr does not process payments or verify who made a
             bill.
           </p>
           <p>
-            Your latest editable bill stays in browser storage until reset,
-            overwritten or cleared. Other pages on this origin can access it.
-            Shared views do not replace your draft. Reset cannot erase copies or
-            links others have saved.
+            Your local draft stays in browser storage until reset, overwritten
+            or cleared. Other pages on this origin can access it. Shared views
+            do not replace your draft. Reset cannot erase copies or links others
+            have saved.
           </p>
           <p>
             Sharing puts bill data in the URL fragment, which browsers normally
@@ -217,5 +296,7 @@
       </footer>
     </div>
     <script src="app.js"></script>
+    <script src="vendor/supabase.js"></script>
+    <script src="cloud.js"></script>
   </body>
 </html>

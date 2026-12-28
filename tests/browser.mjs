@@ -1,3 +1,4 @@
+import { cloudTest } from "./cloud.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -5,12 +6,15 @@ import { readFileSync } from "node:fs";
 const files = {
   "/": "text/html",
   "/index.html": "text/html",
+  "/cloud.js": "text/javascript",
+  "/vendor/supabase.js": "text/javascript",
   "/app.js": "text/javascript",
   "/styles.css": "text/css",
   "/sw.js": "text/javascript",
   "/fonts/InterVariable-subset.woff2": "font/woff2",
 };
 const server = createServer((req, res) => {
+  req.url = req.url.split("?")[0];
   if (!Object.hasOwn(files, req.url)) {
     res.writeHead(404).end();
     return;
@@ -119,6 +123,7 @@ try {
     ),
     501,
   );
+  await cloudTest(p, url);
   assert.deepEqual(errors, []);
   console.log(
     "PASS totals, balances, mobile width, drafts, consent, shared navigation, legacy links, limits, offline reload, reset",

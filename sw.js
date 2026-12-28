@@ -1,9 +1,11 @@
 const prefix = "countr:" + self.registration.scope;
-const cacheName = prefix + "v1";
+const cacheName = prefix + "v2";
 const assets = [
   "./",
   "./index.html",
   "./app.js",
+  "./cloud.js",
+  "./vendor/supabase.js",
   "./styles.css",
   "./fonts/InterVariable-subset.woff2",
 ].map((path) => new URL(path, self.registration.scope).href);
