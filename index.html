@@ -52,6 +52,10 @@ button { font: inherit; cursor: pointer; }
 .result-list .row { border-bottom: 1px solid #333; } .result-list .row strong { color: #fff; } .result-list .row span { overflow-wrap: anywhere; }
 @media (max-width: 440px) { .item-head { grid-template-columns: minmax(0,1fr) 78px 36px; } }
 @media (max-width: 900px) { .calculator { grid-template-columns: 1fr; } }
+.item-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; align-items: end; }
+.item-head > .item-name { grid-column: 1 / -1; }
+.item-head > label { display: block; min-width: 0; font-size: 12px; }
+.item-head > label input { display: block; width: 100%; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -80,13 +84,13 @@ button { font: inherit; cursor: pointer; }
         let nextId = 0;
         function sync() { items().forEach(card => { const box = card.querySelector(".checks"); const old = new Map([...box.querySelectorAll("input")].map(c => [c.dataset.id, c.checked])); box.replaceChildren(); people().forEach(row => { const id = row.dataset.id; const label = document.createElement("label"); const check = document.createElement("input"); check.type = "checkbox"; check.dataset.id = id; check.checked = old.has(id) ? old.get(id) : true; const name = document.createElement("span"); name.textContent = row.querySelector("input").value.trim() || "Person " + id; label.append(check, name); box.append(label); }); }); }
         function addPerson() { const row = document.createElement("div"); row.className = "person-row"; row.dataset.id = ++nextId; row.innerHTML = '<input class="person-name" aria-label="Person name"><button type="button" class="remove" aria-label="Remove person">×</button>'; row.querySelector("input").value = "Person " + nextId; $("peopleList").append(row); sync(); calculate(); }
-        function addItem() { const card = document.createElement("div"); card.className = "item"; card.innerHTML = '<div class="item-head"><input class="item-name" placeholder="Item name" aria-label="Item name"><input class="item-price" type="number" min="0" step="0.01" placeholder="Price" aria-label="Item price"><button type="button" class="remove" aria-label="Remove item">×</button></div><p class="hint">Shared by</p><div class="checks"></div>'; $("items").append(card); sync(); calculate(); }
+        function addItem() { const card = document.createElement("div"); card.className = "item"; card.innerHTML = '<div class="item-head"><input class="item-name" placeholder="Item name" aria-label="Item name"><label class="item-qty-label">Qty<input class="item-qty" type="number" min="1" max="10000" step="1" value="1" aria-label="Quantity"></label><label class="item-price-label">Line total<input class="item-price" type="number" min="0" step="0.01" placeholder="Price" aria-label="Item total"></label><button type="button" class="remove" aria-label="Remove item">×</button></div><p class="hint">Shared by</p><div class="checks"></div>'; $("items").append(card); sync(); calculate(); }
         function clearResult(message) { $("results").replaceChildren(); ["subtotal", "tipAmount", "total"].forEach(id => $(id).textContent = "—"); $("status").textContent = message; }
         function calculate() {
             const rows = people(), sums = {};
             rows.forEach(row => sums[row.dataset.id] = 0);
             let subtotal = 0, count = 0, error = "";
-            items().forEach((card, index) => { if (error) return; const field = card.querySelector(".item-price"), rawName = card.querySelector(".item-name").value.trim(), name = rawName || "Item " + (index + 1); if (field.validity.badInput) { error = "Enter a valid price for " + name + "."; return; } if (field.value === "" && !rawName) return; if (field.value === "") { error = "Enter a price for " + name + "."; return; } const price = Number(field.value); if (!Number.isFinite(price) || price < 0 || price > 1000000 || Math.abs(price * 100 - Math.round(price * 100)) > 0.000001) { error = "Enter a valid price with at most two decimals for " + name + "."; return; } const ids = [...card.querySelectorAll(".checks input:checked")].map(c => c.dataset.id); if (!ids.length) { error = "Choose who shared " + name + "."; return; } const cents = Math.round(price * 100), base = Math.floor(cents / ids.length), rest = cents % ids.length; ids.forEach((id, i) => sums[id] += base + (i < rest ? 1 : 0)); subtotal += cents; count++; });
+            items().forEach((card, index) => { if (error) return; const field = card.querySelector(".item-price"), rawName = card.querySelector(".item-name").value.trim(), name = rawName || "Item " + (index + 1); const qty = card.querySelector(".item-qty"); if (qty.validity.badInput || qty.value === "" || !Number.isInteger(Number(qty.value)) || Number(qty.value) < 1 || Number(qty.value) > 10000) { error = "Enter a whole quantity from 1 to 10000 for " + name + "."; return; } if (field.validity.badInput) { error = "Enter a valid price for " + name + "."; return; } if (field.value === "" && !rawName) return; if (field.value === "") { error = "Enter a price for " + name + "."; return; } const price = Number(field.value); if (!Number.isFinite(price) || price < 0 || price > 1000000 || Math.abs(price * 100 - Math.round(price * 100)) > 0.000001) { error = "Enter a valid price with at most two decimals for " + name + "."; return; } const ids = [...card.querySelectorAll(".checks input:checked")].map(c => c.dataset.id); if (!ids.length) { error = "Choose who shared " + name + "."; return; } const cents = Math.round(price * 100), base = Math.floor(cents / ids.length), rest = cents % ids.length; ids.forEach((id, i) => sums[id] += base + (i < rest ? 1 : 0)); subtotal += cents; count++; });
             if (error) { clearResult(error); return; }
             if (!count) { clearResult("Add an item and its price to get started."); return; }
             if (subtotal > 100000000) { clearResult("The item total must not exceed 1,000,000."); return; }
@@ -114,7 +118,26 @@ button { font: inherit; cursor: pointer; }
         $("items").addEventListener("click", e => { if (!e.target.matches(".remove")) return; e.target.closest(".item").remove(); calculate(); });
         $("tip").addEventListener("input", calculate);
         addPerson(); addPerson(); addItem();
-        </script>
+    const shareArea = document.createElement("div");
+    shareArea.style.marginTop = "24px";
+    shareArea.innerHTML = '<button type="button" id="shareSplit" style="background:#171717;color:#fff;border:0;border-radius:8px;padding:12px 18px;cursor:pointer">Create share link</button><p id="shareNote" aria-live="polite" style="margin:10px 0;color:#555;font-size:13px">Create a snapshot link to share this split.</p><input id="shareLink" type="text" readonly aria-label="Share link" style="display:none;width:100%;margin-top:8px">';
+    document.querySelector(".form-panel").append(shareArea);
+    const shareNote = $("shareNote"), shareLink = $("shareLink");
+    $("shareSplit").addEventListener("click", async () => {
+        const snapshot = { v: 1, people: people().map(row => row.querySelector("input").value), items: items().map(card => ({ name: card.querySelector(".item-name").value, qty: card.querySelector(".item-qty").value, price: card.querySelector(".item-price").value, shares: [...card.querySelectorAll(".checks input")].map(check => check.checked) })), tip: $("tip").value };
+        const url = new URL(location.href);
+        url.hash = "split=" + encodeURIComponent(JSON.stringify(snapshot));
+        shareLink.value = url.href;
+        shareLink.style.display = "block";
+        try { if (!navigator.clipboard) throw new Error("Clipboard unavailable"); await navigator.clipboard.writeText(url.href); shareNote.textContent = "Link copied. Anyone with it can view the split. Create a new link after edits."; }
+        catch (_) { shareLink.focus(); shareLink.select(); shareNote.textContent = "Select and copy the link below. Create a new link after edits."; }
+        });
+    const safeShareNumber = value => typeof value === "string" && value.length <= 40 && (value === "" || Number.isFinite(Number(value)));
+    const validShare = data => data && data.v === 1 && Array.isArray(data.people) && data.people.length > 0 && data.people.length <= 1000 && data.people.every(name => typeof name === "string" && name.length <= 10000) && Array.isArray(data.items) && data.items.length <= 1000 && data.items.every(item => item && typeof item.name === "string" && item.name.length <= 10000 && safeShareNumber(item.price) && (item.qty === undefined || safeShareNumber(item.qty)) && Array.isArray(item.shares) && item.shares.length === data.people.length && item.shares.every(share => typeof share === "boolean")) && safeShareNumber(data.tip);
+    const restoreShare = data => { $("peopleList").replaceChildren(); $("items").replaceChildren(); nextId = 0; data.people.forEach(name => { addPerson(); people().at(-1).querySelector("input").value = name; }); data.items.forEach(item => { addItem(); const card = items().at(-1); card.querySelector(".item-name").value = item.name; card.querySelector(".item-qty").value = item.qty ?? "1"; card.querySelector(".item-price").value = item.price; card.querySelectorAll(".checks input").forEach((check, index) => { check.checked = item.shares[index]; }); }); $("tip").value = data.tip; sync(); calculate(); };
+    if (location.hash.startsWith("#split=")) { let data; try { data = JSON.parse(decodeURIComponent(location.hash.slice(7))); } catch (_) { data = null; } if (validShare(data)) { restoreShare(data); shareNote.textContent = "Shared snapshot opened. Create a new link after edits."; } else { shareNote.textContent = "Could not open this share link."; } }
+
+</script>
 
     </body>
 </html>
