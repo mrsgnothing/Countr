@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Countr</title>
+<style>
+:root { color-scheme: light; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #171717; background: #f4f4f4; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+.shell { max-width: 1080px; margin: 0 auto; padding: 0 28px 60px; }
+header { height: 88px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #d9d9d9; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.03em; font-size: 19px; }
+.mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #151515; color: white; font-size: 19px; }
+.top-label, .eyebrow { font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+.top-label { color: #626262; }
+.intro { padding: 64px 0 34px; }
+.eyebrow { color: #666; margin: 0 0 14px; }
+h1 { font-size: clamp(38px, 5vw, 58px); line-height: 1.04; letter-spacing: -.055em; margin: 0 0 16px; }
+.intro p:last-child { margin: 0; color: #616161; font-size: 16px; line-height: 1.6; }
+.calculator { display: grid; grid-template-columns: 1.08fr .92fr; background: #fff; border: 1px solid #dedede; border-radius: 20px; overflow: hidden; box-shadow: 0 16px 50px rgba(0,0,0,.05); }
+.form-panel { padding: 36px; }
+h2 { font-size: 20px; letter-spacing: -.03em; margin: 0 0 7px; }
+.sub { color: #707070; font-size: 14px; line-height: 1.5; margin: 0 0 30px; }
+.field { margin-bottom: 23px; }
+label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 9px; }
+input { width: 100%; border: 1px solid #d4d4d4; border-radius: 10px; padding: 14px 15px; font: inherit; font-size: 16px; color: #171717; background: #fafafa; outline: none; }
+input:focus { border-color: #171717; box-shadow: 0 0 0 3px #dedede; background: #fff; }
+.hint { color: #777; font-size: 12px; line-height: 1.5; margin: 7px 0 0; }
+.two-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.result { margin: 12px; padding: 32px; border-radius: 13px; background: #171717; color: #fff; display: flex; flex-direction: column; }
+.result .eyebrow { color: #aaa; }
+.amount { font-size: clamp(42px, 5vw, 60px); font-weight: 750; letter-spacing: -.055em; line-height: 1; margin: 8px 0 14px; overflow-wrap: anywhere; }
+.status { color: #bbb; font-size: 13px; line-height: 1.5; min-height: 40px; margin: 0 0 30px; }
+.summary { border-top: 1px solid #444; margin-top: auto; padding-top: 14px; }
+.row { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; color: #bbb; font-size: 14px; }
+.row strong { font-weight: 600; color: #fff; text-align: right; }
+.row.total { border-top: 1px solid #444; margin-top: 6px; padding-top: 17px; color: #fff; font-weight: 700; }
+footer { display: flex; justify-content: space-between; gap: 16px; padding-top: 22px; color: #777; font-size: 12px; }
+@media (max-width: 700px) { .shell { padding: 0 18px 35px; } header { height: 72px; } .top-label { display: none; } .intro { padding: 42px 0 26px; } .calculator { grid-template-columns: 1fr; } .form-panel { padding: 25px; } .result { padding: 26px; } footer { flex-direction: column; } }
+@media (max-width: 390px) { .two-fields { grid-template-columns: 1fr; gap: 0; } }
+button { font: inherit; cursor: pointer; }
+.block { border-top: 1px solid #ddd; margin-top: 24px; padding-top: 22px; }
+.block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.block-head h3 { margin: 0; font-size: 16px; } .add { background: transparent; border: 0; padding: 5px 0; font-size: 13px; font-weight: 700; text-decoration: underline; }
+.person-row { display: flex; gap: 8px; margin-bottom: 8px; } .person-row input { flex: 1; min-width: 0; }
+.remove { border: 1px solid #d5d5d5; background: #fff; color: #555; border-radius: 8px; min-width: 36px; font-size: 18px; }
+.item { border: 1px solid #dedede; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.item-head { display: grid; grid-template-columns: minmax(0, 1fr) 90px 36px; gap: 8px; } .item-head input { min-width: 0; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; } .checks label { display: inline-flex; align-items: center; gap: 5px; margin: 0; font-size: 12px; font-weight: 500; }
+.checks input { width: auto; margin: 0; padding: 0; accent-color: #171717; } .item .hint { margin: 12px 0 0; }
+.result-list .row { border-bottom: 1px solid #333; } .result-list .row strong { color: #fff; } .result-list .row span { overflow-wrap: anywhere; }
+@media (max-width: 440px) { .item-head { grid-template-columns: minmax(0,1fr) 78px 36px; } }
+@media (max-width: 900px) { .calculator { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+    <div class="shell">
+        <header><div class="brand"><span class="mark" aria-hidden="true">/</span><span>Countr</span></div><span class="top-label">A little clarity goes a long way</span></header>
+        <main>
+        <section class="intro"><p class="eyebrow">The bill calculator</p><h1>Split the bill.</h1><p>Add the people and items, then choose who shared each one.</p></section>
+        <section class="calculator" aria-label="Countr calculator">
+            <div class="form-panel">
+                <h2>Bill details</h2><p class="sub">Your split updates as you make changes.</p>
+                <div class="block"><div class="block-head"><h3>People</h3><button id="addPerson" class="add" type="button">+ Add person</button></div><div id="peopleList"></div></div>
+                <div class="block"><div class="block-head"><h3>Items</h3><button id="addItem" class="add" type="button">+ Add item</button></div><div id="items"></div></div>
+                <div class="field"><label for="tip">Tip (%)</label><input id="tip" type="number" min="0" max="100" step="0.01" value="0"><p class="hint">Optional. Shared in proportion to each person's items.</p></div>
+                </div>
+                <div class="result"><p class="eyebrow">Your split</p><div id="results" class="result-list"></div><p id="status" class="status" aria-live="polite">Add an item and its price to get started.</p>
+                <div class="summary"><div class="row"><span>Items</span><strong id="subtotal">—</strong></div><div class="row"><span>Tip</span><strong id="tipAmount">—</strong></div><div class="row total"><span>Total to split</span><strong id="total">—</strong></div></div></div>
+                </section>
+            </main>
+            <footer><span>Made by Swastik Gyawali with the help of AI</span><span>Amounts are rounded to two decimal places.</span></footer>
+        </div>
+        <script>
+        const $ = id => document.getElementById(id);
+        const people = () => [...document.querySelectorAll(".person-row")];
+        const items = () => [...document.querySelectorAll(".item")];
+        const money = cents => (cents / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        let nextId = 0;
+        function sync() { items().forEach(card => { const box = card.querySelector(".checks"); const old = new Map([...box.querySelectorAll("input")].map(c => [c.dataset.id, c.checked])); box.replaceChildren(); people().forEach(row => { const id = row.dataset.id; const label = document.createElement("label"); const check = document.createElement("input"); check.type = "checkbox"; check.dataset.id = id; check.checked = old.has(id) ? old.get(id) : true; const name = document.createElement("span"); name.textContent = row.querySelector("input").value.trim() || "Person " + id; label.append(check, name); box.append(label); }); }); }
+        function addPerson() { const row = document.createElement("div"); row.className = "person-row"; row.dataset.id = ++nextId; row.innerHTML = '<input class="person-name" aria-label="Person name"><button type="button" class="remove" aria-label="Remove person">×</button>'; row.querySelector("input").value = "Person " + nextId; $("peopleList").append(row); sync(); calculate(); }
+        function addItem() { const card = document.createElement("div"); card.className = "item"; card.innerHTML = '<div class="item-head"><input class="item-name" placeholder="Item name" aria-label="Item name"><input class="item-price" type="number" min="0" step="0.01" placeholder="Price" aria-label="Item price"><button type="button" class="remove" aria-label="Remove item">×</button></div><p class="hint">Shared by</p><div class="checks"></div>'; $("items").append(card); sync(); calculate(); }
+        function clearResult(message) { $("results").replaceChildren(); ["subtotal", "tipAmount", "total"].forEach(id => $(id).textContent = "—"); $("status").textContent = message; }
+        function calculate() {
+            const rows = people(), sums = {};
+            rows.forEach(row => sums[row.dataset.id] = 0);
+            let subtotal = 0, count = 0, error = "";
+            items().forEach((card, index) => { if (error) return; const field = card.querySelector(".item-price"), rawName = card.querySelector(".item-name").value.trim(), name = rawName || "Item " + (index + 1); if (field.validity.badInput) { error = "Enter a valid price for " + name + "."; return; } if (field.value === "" && !rawName) return; if (field.value === "") { error = "Enter a price for " + name + "."; return; } const price = Number(field.value); if (!Number.isFinite(price) || price < 0 || price > 1000000 || Math.abs(price * 100 - Math.round(price * 100)) > 0.000001) { error = "Enter a valid price with at most two decimals for " + name + "."; return; } const ids = [...card.querySelectorAll(".checks input:checked")].map(c => c.dataset.id); if (!ids.length) { error = "Choose who shared " + name + "."; return; } const cents = Math.round(price * 100), base = Math.floor(cents / ids.length), rest = cents % ids.length; ids.forEach((id, i) => sums[id] += base + (i < rest ? 1 : 0)); subtotal += cents; count++; });
+            if (error) { clearResult(error); return; }
+            if (!count) { clearResult("Add an item and its price to get started."); return; }
+            if (subtotal > 100000000) { clearResult("The item total must not exceed 1,000,000."); return; }
+            const tipField = $("tip"), rate = tipField.value === "" ? 0 : Number(tipField.value);
+            if (tipField.validity.badInput || !Number.isFinite(rate) || rate < 0 || rate > 100) { clearResult("Enter a tip from 0 to 100%."); return; }
+            const tipCents = Math.round(subtotal * rate / 100);
+            const rawTips = rows.map(row => subtotal ? tipCents * (sums[row.dataset.id] / subtotal) : 0);
+            const tips = rawTips.map(value => Math.floor(value));
+            let leftover = tipCents - tips.reduce((a, b) => a + b, 0);
+            const order = rawTips.map((value, i) => i).sort((a, b) => (rawTips[b] - tips[b]) - (rawTips[a] - tips[a]) || a - b);
+            for (let i = 0; i < leftover; i++) tips[order[i]]++;
+            $("results").replaceChildren();
+            rows.forEach((person, i) => { const row = document.createElement("div"), name = document.createElement("span"), amount = document.createElement("strong"); row.className = "row"; name.textContent = person.querySelector("input").value.trim() || "Person " + person.dataset.id; amount.textContent = money(sums[person.dataset.id] + tips[i]); row.append(name, amount); $("results").append(row); });
+            $("subtotal").textContent = money(subtotal);
+            $("tipAmount").textContent = money(tipCents);
+            $("total").textContent = money(subtotal + tipCents);
+            $("status").textContent = "Shared items are divided among the selected people. Tip is proportional.";
+
+        }
+        $("addPerson").addEventListener("click", addPerson);
+        $("addItem").addEventListener("click", addItem);
+        $("peopleList").addEventListener("input", () => { sync(); calculate(); });
+        $("peopleList").addEventListener("click", e => { if (!e.target.matches(".remove") || people().length <= 1) return; e.target.closest(".person-row").remove(); sync(); calculate(); });
+        $("items").addEventListener("input", calculate);
+        $("items").addEventListener("click", e => { if (!e.target.matches(".remove")) return; e.target.closest(".item").remove(); calculate(); });
+        $("tip").addEventListener("input", calculate);
+        addPerson(); addPerson(); addItem();
+        </script>
+
+    </body>
+</html>
