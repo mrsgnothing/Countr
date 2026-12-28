@@ -1,181 +1,221 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Countr: split the bill</title>
-<meta name="description" content="Split a bill fairly: add people and items, choose who shared what, and see each person's share.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Countr: split the bill">
-<meta property="og:description" content="Split a bill fairly: add people and items, choose who shared what, and see each person's share.">
-<meta property="og:url" content="https://mrsgnothing.github.io/Countr/">
-<meta property="og:image" content="https://mrsgnothing.github.io/Countr/preview.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#171717">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171717'/%3E%3Cpath d='M19 8l-6 16' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/InterVariable-subset.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face { font-family: "Inter Countr"; src: url("fonts/InterVariable-subset.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
-:root {
-  color-scheme: light;
-  --ink: #171717; --grey-700: #525252; --grey-600: #636363; --grey-400: #b4b4b4; --grey-300: #d4d4d4; --grey-200: #e5e5e5; --grey-100: #f4f4f4; --grey-50: #fafafa;
-  --error: #b42318; --shadow: 62, 54, 140;
-  font-family: "Inter Countr", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--grey-100);
-}
-* { box-sizing: border-box; }
-html { scrollbar-gutter: stable; min-height: 100%; background: linear-gradient(180deg, #fff 0, var(--grey-100) 420px) no-repeat var(--grey-100); }
-body, input, button { font-feature-settings: "zero" 1, "tnum" 1; }
-body { margin: 0; min-height: 100vh; hanging-punctuation: first last; overflow-wrap: break-word; }
-.shell { max-width: 1080px; margin: 0 auto; padding: 0 28px 60px; animation: fade .35s ease both; }
-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-header { height: 88px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--grey-300); }
-.brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.03em; font-size: 19px; }
-.mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--ink); color: #fff; box-shadow: 0 6px 16px rgba(var(--shadow), .25); }
-.top-label, .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--grey-600); }
-.intro { padding: 56px 0 32px; }
-.eyebrow { margin: 0 0 14px; }
-h1 { font-size: clamp(38px, 5vw, 58px); line-height: 1.04; letter-spacing: -.045em; margin: 0 0 16px; }
-.intro p:last-child { margin: 0; color: var(--grey-700); font-size: 16px; line-height: 1.6; }
-.calculator { display: grid; grid-template-columns: 1.08fr .92fr; background: #fff; border: 1px solid var(--grey-200); border-radius: 20px; box-shadow: 0 18px 50px rgba(var(--shadow), .10); }
-.form-panel { padding: 36px; min-width: 0; }
-h2 { font-size: 20px; letter-spacing: -.02em; margin: 0; }
-.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
-.sub { color: var(--grey-600); font-size: 14px; line-height: 1.5; margin: 0; }
-.block { border-top: 1px solid var(--grey-200); margin-top: 24px; padding-top: 24px; }
-.block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.block-head h3 { margin: 0; font-size: 16px; }
-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
-input { width: 100%; height: 48px; border: 1px solid var(--grey-300); border-radius: 10px; padding: 0 14px; font-family: inherit; font-size: 16px; color: var(--ink); background: var(--grey-50); transition: border-color .15s ease, background-color .15s ease; }
-input:focus { background: #fff; }
-input:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-input[aria-invalid="true"] { border-color: var(--error); }
-button { font-family: inherit; cursor: pointer; white-space: nowrap; transition: opacity .15s ease, background-color .15s ease; }
-button:hover:enabled { opacity: .72; }
-button:disabled { cursor: default; }
-.add { background: transparent; border: 0; padding: 6px 0; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
-.remove { width: 48px; height: 48px; flex: none; border: 1px solid var(--grey-300); background: #fff; color: var(--grey-700); border-radius: 10px; font-size: 20px; }
-.person-row { display: flex; gap: 8px; margin-bottom: 8px; } .person-row input { flex: 1; min-width: 0; }
-.item { border: 1px solid var(--grey-200); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-.item-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px; gap: 8px; align-items: end; }
-.item-head > .item-name { grid-column: 1 / -1; }
-.item-head > label { min-width: 0; margin: 0; }
-.item-head > label input { display: block; margin-top: 6px; }
-.hint { color: var(--grey-600); font-size: 13px; line-height: 1.5; margin: 8px 0 0; }
-.hint.bad { color: var(--error); }
-.checks { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
-.checks label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
-.checks input { width: 16px; height: 16px; flex: none; margin: 0; padding: 0; accent-color: var(--ink); }
-.share { margin-top: 24px; }
-.primary { background: var(--ink); color: #fff; border: 0; border-radius: 10px; height: 48px; padding: 0 20px; font-size: 15px; font-weight: 600; box-shadow: 0 8px 20px rgba(var(--shadow), .24); }
-.share input { margin-top: 8px; }
-.result { margin: 12px; padding: 32px; min-width: 0; border-radius: 12px; background: linear-gradient(160deg, #222 0, var(--ink) 60%); color: #fff; display: flex; flex-direction: column; }
-.result .eyebrow { color: var(--grey-400); }
-.status { color: var(--grey-400); font-size: 14px; line-height: 1.5; min-height: 63px; margin: 16px 0 24px; }
-.summary { border-top: 1px solid #444; margin-top: auto; padding-top: 14px; }
-.row { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; color: var(--grey-400); font-size: 14px; }
-.row span { min-width: 0; overflow-wrap: anywhere; }
-.row strong { font-weight: 600; color: #fff; text-align: right; overflow-wrap: anywhere; }
-.row.total { border-top: 1px solid #444; margin-top: 6px; padding-top: 16px; color: #fff; font-weight: 700; }
-.result-list .row { border-bottom: 1px solid #333; }
-.detail { color: var(--grey-400); font-size: 13px; line-height: 1.5; margin: 8px 0 12px; overflow-wrap: anywhere; }
-footer { display: flex; justify-content: space-between; gap: 16px; padding-top: 22px; color: var(--grey-600); font-size: 13px; }
-[hidden] { display: none !important; }
-@media (max-width: 900px) { .calculator { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 700px) { .shell { padding: 0 16px 36px; } header { height: 72px; } .top-label { display: none; } .intro { padding: 40px 0 24px; } .form-panel { padding: 20px; } .result { padding: 24px; margin: 8px; } footer { flex-direction: column; gap: 8px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-</style>
-</head>
-<body>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Countr: split the bill</title>
+    <meta
+      name="description"
+      content="Split a bill fairly: add people and items, choose who shared what, and see each person's share."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Countr: split the bill" />
+    <meta
+      property="og:description"
+      content="Split a bill fairly: add people and items, choose who shared what, and see each person's share."
+    />
+    <meta property="og:url" content="https://mrsgnothing.github.io/Countr/" />
+    <meta
+      property="og:image"
+      content="https://mrsgnothing.github.io/Countr/preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#171717" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171717'/%3E%3Cpath d='M19 8l-6 16' stroke='white' stroke-width='3'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="fonts/InterVariable-subset.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
     <div class="shell">
-        <header><div class="brand"><span class="mark" aria-hidden="true">/</span><span>Countr</span></div><span class="top-label">A little clarity goes a long way</span></header>
-        <main>
-        <section class="intro"><p class="eyebrow">The bill calculator</p><h1>Split the bill.</h1><p>Add the people and items, then choose who shared each one.</p></section>
-        <section class="calculator" aria-label="Countr calculator">
-            <div class="form-panel">
-                <div class="panel-head"><h2>Bill details</h2><button id="resetBill" class="add" type="button">Reset bill</button></div><p class="sub">Your split updates as you make changes.</p>
-                <div class="block"><div class="block-head"><h3>People</h3><button id="addPerson" class="add" type="button">+ Add person</button></div><div id="peopleList"></div></div>
-                <div class="block"><div class="block-head"><h3>Items</h3><button id="addItem" class="add" type="button">+ Add item</button></div><div id="items"></div></div>
-                <div class="block"><label for="tip">Tip (%)</label><input id="tip" type="number" min="0" max="100" step="0.01" value="0"><p class="hint">Optional. Shared in proportion to each person's items.</p></div>
-                </div>
-                <div class="result"><p class="eyebrow">Your split</p><div id="results" class="result-list"></div><p id="status" class="status" aria-live="polite">Add an item and its price to get started.</p>
-                <div class="summary"><div class="row"><span>Items</span><strong id="subtotal">—</strong></div><div class="row"><span>Tip</span><strong id="tipAmount">—</strong></div><div class="row total"><span>Total to split</span><strong id="total">—</strong></div></div></div>
-                </section>
-            </main>
-            <footer><span>Made by Swastik Gyawali with the help of AI</span><span>Amounts are rounded to two decimal places.</span></footer>
+      <header>
+        <div class="brand">
+          <span class="mark" aria-hidden="true">/</span><span>Countr</span>
         </div>
-        <script>
-        const $ = id => document.getElementById(id);
-        const people = () => [...document.querySelectorAll(".person-row")];
-        const items = () => [...document.querySelectorAll(".item")];
-        const money = cents => (cents / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        let nextId = 0;
-        function sync() { items().forEach(card => { const box = card.querySelector(".checks"); const old = new Map([...box.querySelectorAll("input")].map(c => [c.dataset.id, c.checked])); box.replaceChildren(); people().forEach(row => { const id = row.dataset.id; const label = document.createElement("label"); const check = document.createElement("input"); check.type = "checkbox"; check.dataset.id = id; check.checked = old.has(id) ? old.get(id) : true; const name = document.createElement("span"); name.textContent = row.querySelector("input").value.trim() || "Person " + id; label.append(check, name); box.append(label); }); }); }
-        function addPerson() { const row = document.createElement("div"); row.className = "person-row"; row.dataset.id = ++nextId; row.innerHTML = '<input class="person-name" aria-label="Person name"><button type="button" class="remove" aria-label="Remove person">×</button>'; row.querySelector("input").value = "Person " + nextId; $("peopleList").append(row); sync(); calculate(); }
-        function addItem() { const card = document.createElement("div"); card.className = "item"; card.innerHTML = '<div class="item-head"><input class="item-name" placeholder="Item name" aria-label="Item name"><label class="item-qty-label">Qty<input class="item-qty" type="number" min="1" max="10000" step="1" value="1" aria-label="Quantity"></label><label class="item-price-label">Unit price<input class="item-unit" type="number" min="0" step="0.01" placeholder="Price" aria-label="Unit price"><input class="item-price" type="hidden" style="display:none"></label><button type="button" class="remove" aria-label="Remove item">×</button></div><p class="hint line-total">Line total: —</p><p class="hint">Shared by</p><div class="checks"></div>'; $("items").append(card); sync(); calculate(); }
-        function clearResult(message) { $("results").replaceChildren(); ["subtotal", "tipAmount", "total"].forEach(id => $(id).textContent = "—"); $("status").textContent = message; }
-        function calculate() {
-            const rows = people(), sums = {};
-            rows.forEach(row => sums[row.dataset.id] = 0);
-            let subtotal = 0, count = 0, error = "";
-            items().forEach((card, index) => { if (error) return; const field = card.querySelector(".item-price"), rawName = card.querySelector(".item-name").value.trim(), name = rawName || "Item " + (index + 1); const qty = card.querySelector(".item-qty"); if (qty.validity.badInput || qty.value === "" || !Number.isInteger(Number(qty.value)) || Number(qty.value) < 1 || Number(qty.value) > 10000) { error = "Enter a whole quantity from 1 to 10000 for " + name + "."; return; } if (field.validity.badInput) { error = "Enter a valid price for " + name + "."; return; } const unit = card.querySelector(".item-unit"); if (field.value === "" && (unit.value !== "" || unit.validity.badInput)) { error = name + ": " + (card.querySelector(".line-total").textContent); return; } if (field.value === "" && !rawName) return; if (field.value === "") { error = "Enter a price for " + name + "."; return; } const price = Number(field.value); if (!Number.isFinite(price) || price < 0 || price > 1000000 || Math.abs(price * 100 - Math.round(price * 100)) > 0.000001) { error = "Enter a valid price with at most two decimals for " + name + "."; return; } const ids = [...card.querySelectorAll(".checks input:checked")].map(c => c.dataset.id); if (!ids.length) { error = "Choose who shared " + name + "."; return; } const cents = Math.round(price * 100), base = Math.floor(cents / ids.length), rest = cents % ids.length; ids.forEach((id, i) => sums[id] += base + (i < rest ? 1 : 0)); subtotal += cents; count++; });
-            if (error) { clearResult(error); return; }
-            if (!count) { clearResult("Add an item and its price to get started."); return; }
-            if (subtotal > 100000000) { clearResult("The item total must not exceed 1,000,000."); return; }
-            const tipField = $("tip"), rate = tipField.value === "" ? 0 : Number(tipField.value);
-            if (tipField.validity.badInput || !Number.isFinite(rate) || rate < 0 || rate > 100) { clearResult("Enter a tip from 0 to 100%."); return; }
-            const tipCents = Math.round(subtotal * rate / 100);
-            const rawTips = rows.map(row => subtotal ? tipCents * (sums[row.dataset.id] / subtotal) : 0);
-            const tips = rawTips.map(value => Math.floor(value));
-            let leftover = tipCents - tips.reduce((a, b) => a + b, 0);
-            const order = rawTips.map((value, i) => i).sort((a, b) => (rawTips[b] - tips[b]) - (rawTips[a] - tips[a]) || a - b);
-            for (let i = 0; i < leftover; i++) tips[order[i]]++;
-            $("results").replaceChildren();
-            rows.forEach((person, i) => { const row = document.createElement("div"), name = document.createElement("span"), amount = document.createElement("strong"); row.className = "row"; name.textContent = person.querySelector("input").value.trim() || "Person " + person.dataset.id; amount.textContent = money(sums[person.dataset.id] + tips[i]); row.append(name, amount); const detail = document.createElement("div"); detail.className = "detail"; const parts = items().flatMap((card, index) => { const field = card.querySelector(".item-price"); if (field.value === "") return []; const ids = [...card.querySelectorAll(".checks input:checked")].map(c => c.dataset.id), pos = ids.indexOf(person.dataset.id); if (pos < 0) return []; const cents = Math.round(Number(field.value) * 100), share = Math.floor(cents / ids.length) + (pos < cents % ids.length ? 1 : 0); const label = card.querySelector(".item-name").value.trim() || "Item " + (index + 1); return [label + ": " + money(share)]; }); detail.textContent = (parts.join(" · ") || "No items") + " · Tip: " + money(tips[i]); $("results").append(row, detail); });
-            $("subtotal").textContent = money(subtotal);
-            $("tipAmount").textContent = money(tipCents);
-            $("total").textContent = money(subtotal + tipCents);
-            $("status").textContent = "Shared items are divided among the selected people. Tip is proportional.";
-
-        }
-        $("addPerson").addEventListener("click", addPerson);
-        $("addItem").addEventListener("click", addItem);
-        $("peopleList").addEventListener("input", () => { sync(); calculate(); });
-        $("peopleList").addEventListener("click", e => { if (!e.target.matches(".remove") || people().length <= 1) return; e.target.closest(".person-row").remove(); sync(); calculate(); });
-        $("items").addEventListener("input", calculate);
-        $("items").addEventListener("click", e => { if (!e.target.matches(".remove")) return; e.target.closest(".item").remove(); calculate(); });
-        $("tip").addEventListener("input", calculate);
-        addPerson(); addPerson(); addItem();
-    const shareArea = document.createElement("div");
-    shareArea.className = "share";
-    shareArea.innerHTML = '<button type="button" id="shareSplit" class="primary">Create share link</button><p id="shareNote" class="hint" aria-live="polite">Create a snapshot link to share this split.</p><input id="shareLink" type="text" readonly aria-label="Share link" style="display:none">';
-    document.querySelector(".form-panel").append(shareArea);
-    const shareNote = $("shareNote"), shareLink = $("shareLink");
-    $("shareSplit").addEventListener("click", async () => {
-        const snapshot = { v: 1, people: people().map(row => row.querySelector("input").value), items: items().map(card => ({ name: card.querySelector(".item-name").value, qty: card.querySelector(".item-qty").value, price: card.querySelector(".item-price").value, unit: card.querySelector(".item-unit").value, shares: [...card.querySelectorAll(".checks input")].map(check => check.checked) })), tip: $("tip").value };
-        const url = new URL(location.href);
-        url.hash = "split=" + encodeURIComponent(JSON.stringify(snapshot));
-        shareLink.value = url.href;
-        shareLink.style.display = "block";
-        try { if (!navigator.clipboard) throw new Error("Clipboard unavailable"); await navigator.clipboard.writeText(url.href); shareNote.textContent = "Link copied. Anyone with it can view the split. Create a new link after edits."; }
-        catch (_) { shareLink.focus(); shareLink.select(); shareNote.textContent = "Select and copy the link below. Create a new link after edits."; }
-        });
-    const safeShareNumber = value => typeof value === "string" && value.length <= 40 && (value === "" || Number.isFinite(Number(value)));
-    const validShare = data => data && data.v === 1 && Array.isArray(data.people) && data.people.length > 0 && data.people.length <= 1000 && data.people.every(name => typeof name === "string" && name.length <= 10000) && Array.isArray(data.items) && data.items.length <= 1000 && data.items.every(item => item && typeof item.name === "string" && item.name.length <= 10000 && safeShareNumber(item.price) && (item.unit === undefined || safeShareNumber(item.unit)) && (item.qty === undefined || safeShareNumber(item.qty)) && Array.isArray(item.shares) && item.shares.length === data.people.length && item.shares.every(share => typeof share === "boolean")) && safeShareNumber(data.tip);
-    const restoreShare = data => { $("peopleList").replaceChildren(); $("items").replaceChildren(); nextId = 0; data.people.forEach(name => { addPerson(); people().at(-1).querySelector("input").value = name; }); data.items.forEach(item => { addItem(); const card = items().at(-1); card.querySelector(".item-name").value = item.name; card.querySelector(".item-qty").value = item.qty ?? "1"; card.querySelector(".item-price").value = item.price; card.querySelector(".item-unit").value = item.unit ?? ""; card.dataset.legacy = item.unit === undefined ? "true" : "false"; card.querySelectorAll(".checks input").forEach((check, index) => { check.checked = item.shares[index]; }); }); $("tip").value = data.tip; sync(); calculate(); };
-    if (location.hash.startsWith("#split=")) { let data; try { data = JSON.parse(decodeURIComponent(location.hash.slice(7))); } catch (_) { data = null; } if (validShare(data)) { restoreShare(data); shareNote.textContent = "Shared snapshot opened. Create a new link after edits."; } else { shareNote.textContent = "Could not open this share link."; } }
-
-if (location.hash.startsWith("#split=") && shareNote.textContent.startsWith("Shared snapshot opened.")) { document.querySelectorAll(".form-panel input, .form-panel button, .form-panel select, .form-panel textarea").forEach(control => { control.disabled = true; }); shareNote.textContent = "View-only snapshot. The creator can edit the original split and share a new link."; }
-if (shareNote.textContent.startsWith("View-only snapshot.")) { document.querySelector(".form-panel .sub").textContent = "View-only shared bill."; document.querySelector(".intro p:last-child").textContent = "This shared bill is view-only."; $("shareSplit").hidden = true; $("resetBill").hidden = true; }
-const updateLine = card => { const unit = card.querySelector(".item-unit"), qty = card.querySelector(".item-qty"), total = card.querySelector(".item-price"), note = card.querySelector(".line-total"); if (card.dataset.legacy === "true") { card.querySelector(".item-price-label").style.display = "none"; note.textContent = "Line total: " + (total.value === "" ? "—" : money(Math.round(Number(total.value) * 100))); return; } const n = Number(unit.value), q = Number(qty.value), unitCents = Math.round(n * 100); const qtyBad = qty.validity.badInput || qty.value === "" || !Number.isInteger(q) || q < 1 || q > 10000; const flag = (field, message) => { field.setAttribute("aria-invalid", "true"); note.classList.add("bad"); note.textContent = message; }; unit.removeAttribute("aria-invalid"); qty.removeAttribute("aria-invalid"); note.classList.remove("bad"); if (qtyBad) qty.setAttribute("aria-invalid", "true"); if (unit.value === "" && !unit.validity.badInput) { total.value = ""; note.textContent = "Line total: —"; return; } const problem = unit.validity.badInput || !Number.isFinite(n) ? "Unit price must be a number." : n < 0 ? "Unit price cannot be negative." : Math.abs(n * 100 - unitCents) > 0.000001 ? "Unit price can have at most 2 decimals." : ""; if (problem) { total.value = ""; flag(unit, problem); return; } if (qtyBad) { total.value = ""; flag(qty, "Quantity must be a whole number from 1 to 10000."); return; } const cents = unitCents * q; if (!Number.isSafeInteger(cents) || cents > 100000000) { total.value = ""; flag(unit, "Line total cannot exceed 1,000,000."); return; } total.value = (cents / 100).toFixed(2); note.textContent = "Line total: " + money(cents); };
-$("items").addEventListener("input", e => { if (e.target.matches(".item-unit, .item-qty")) updateLine(e.target.closest(".item")); }, true);
-const draftKey = "countr-draft-v1";
-const draftData = () => ({ v: 1, people: people().map(row => row.querySelector("input").value), items: items().map(card => ({ name: card.querySelector(".item-name").value, qty: card.querySelector(".item-qty").value, price: card.querySelector(".item-price").value, unit: card.querySelector(".item-unit").value, shares: [...card.querySelectorAll(".checks input")].map(check => check.checked) })), tip: $("tip").value });
-if (!location.hash.startsWith("#split=")) { try { const draft = JSON.parse(localStorage.getItem(draftKey)); if (validShare(draft)) restoreShare(draft); } catch (_) {} }
-items().forEach(updateLine); calculate();
-if (!location.hash.startsWith("#split=")) { const saveDraft = () => { try { localStorage.setItem(draftKey, JSON.stringify(draftData())); } catch (_) {} }; const panel = document.querySelector(".form-panel"); panel.addEventListener("input", saveDraft); panel.addEventListener("change", saveDraft); panel.addEventListener("click", e => { if (e.target.matches("#addPerson, #addItem, .remove")) saveDraft(); }); }
-$("resetBill").addEventListener("click", () => { if (!confirm("Clear this bill and start again?")) return; $("peopleList").replaceChildren(); $("items").replaceChildren(); nextId = 0; $("tip").value = "0"; shareLink.value = ""; shareLink.style.display = "none"; shareNote.textContent = "Create a snapshot link to share this split."; addPerson(); addPerson(); addItem(); if (!location.hash.startsWith("#split=")) { try { localStorage.removeItem(draftKey); } catch (_) {} } });
-
-</script>
-
-    </body>
+        <span class="top-label">A little clarity goes a long way</span>
+      </header>
+      <main>
+        <section class="intro">
+          <p class="eyebrow">The bill calculator</p>
+          <h1>Split the bill.</h1>
+          <p>Add the people and items, then choose who shared each one.</p>
+        </section>
+        <div id="warning" role="status" hidden>
+          <span id="message"></span> <a href="#">Return to my bill</a>
+        </div>
+        <section class="calculator" aria-label="Countr calculator">
+          <div class="form-panel">
+            <div class="panel-head">
+              <h2>Bill details</h2>
+              <button id="resetBill" class="add" type="button">
+                Reset bill
+              </button>
+            </div>
+            <p class="sub" id="storage">
+              This browser saves your bill on this device. Reset it before
+              leaving a shared device.
+            </p>
+            <div class="block">
+              <label for="currency">Currency</label
+              ><select id="currency">
+                <option value="">No currency</option>
+                <option>NPR</option>
+                <option>INR</option>
+                <option>USD</option>
+                <option>EUR</option>
+                <option>GBP</option>
+                <option>AUD</option>
+                <option>CAD</option>
+                <option>SGD</option>
+                <option>AED</option>
+                <option>CHF</option>
+                <option>HKD</option>
+                <option>NZD</option>
+                <option>PHP</option>
+                <option>PKR</option>
+                <option>BDT</option>
+                <option>ZAR</option>
+                <option>MYR</option>
+                <option>THB</option>
+                <option>BRL</option>
+              </select>
+            </div>
+            <div class="block">
+              <div class="block-head">
+                <h3>People</h3>
+                <button id="addPerson" class="add" type="button">
+                  + Add person
+                </button>
+              </div>
+              <p class="hint">
+                Enter each name and how much they already paid.
+              </p>
+              <div id="peopleList"></div>
+            </div>
+            <div class="block">
+              <div class="block-head">
+                <h3>Items</h3>
+                <button id="addItem" class="add" type="button">
+                  + Add item
+                </button>
+              </div>
+              <div id="items"></div>
+            </div>
+            <div class="block">
+              <div class="rates">
+                <label
+                  >VAT (%)<input
+                    id="vat"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value="0" /></label
+                ><label
+                  >Service (%)<input
+                    id="service"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value="0" /></label
+                ><label
+                  >Tip (%)<input
+                    id="tip"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value="0"
+                /></label>
+              </div>
+              <p class="hint">
+                Each percentage applies to the item subtotal. Leave VAT at zero
+                if prices include tax. Charges follow each person’s share.
+              </p>
+            </div>
+            <div id="sharing" class="share">
+              <p class="hint">
+                Anyone with the link can read or change a copy of names, amounts
+                and payments. Links may stay in chat and browser history. They
+                never expire and cannot be revoked.
+              </p>
+              <button class="primary" id="shareSplit">Create share link</button>
+              <p class="hint" id="shareNote" role="status"></p>
+              <input id="shareLink" aria-label="Share link" readonly hidden />
+            </div>
+          </div>
+          <div class="result">
+            <p class="eyebrow">Your split</p>
+            <div id="results" class="result-list"></div>
+            <p id="status" class="status" aria-live="polite">
+              Add an item and its price to get started.
+            </p>
+            <div class="summary">
+              <div class="row">
+                <span>Items</span><strong id="subtotal">—</strong>
+              </div>
+              <div class="row">
+                <span>VAT</span><strong id="vatAmount"></strong>
+              </div>
+              <div class="row">
+                <span>Service</span><strong id="serviceAmount"></strong>
+              </div>
+              <div class="row">
+                <span>Tip</span><strong id="tipAmount">—</strong>
+              </div>
+              <div class="row total">
+                <span>Total to split</span><strong id="total">—</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+        <details>
+          <summary>Privacy and how to use Countr</summary>
+          <p>
+            Use Countr for estimates. Check totals, taxes and payments against
+            your receipt. Countr does not process payments or verify who made a
+            bill.
+          </p>
+          <p>
+            Your latest editable bill stays in browser storage until reset,
+            overwritten or cleared. Other pages on this origin can access it.
+            Shared views do not replace your draft. Reset cannot erase copies or
+            links others have saved.
+          </p>
+          <p>
+            Sharing puts bill data in the URL fragment, which browsers normally
+            exclude from requests to the host. The host may log requests
+            including your IP address. Countr caches app files for offline use
+            and sends no analytics. Clear site data to remove cached files and
+            drafts.
+          </p>
+          <a
+            href="https://github.com/mrsgnothing/countr/issues"
+            rel="noreferrer"
+            >Report a public issue on GitHub</a
+          >
+          without including personal details or bill links.
+        </details>
+      </main>
+      <footer>
+        <span>Made by Swastik Gyawali with the help of AI</span
+        ><span>Amounts are rounded to two decimal places.</span>
+      </footer>
+    </div>
+    <script src="app.js"></script>
+  </body>
 </html>
