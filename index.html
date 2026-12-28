@@ -137,6 +137,8 @@ button { font: inherit; cursor: pointer; }
     const restoreShare = data => { $("peopleList").replaceChildren(); $("items").replaceChildren(); nextId = 0; data.people.forEach(name => { addPerson(); people().at(-1).querySelector("input").value = name; }); data.items.forEach(item => { addItem(); const card = items().at(-1); card.querySelector(".item-name").value = item.name; card.querySelector(".item-qty").value = item.qty ?? "1"; card.querySelector(".item-price").value = item.price; card.querySelectorAll(".checks input").forEach((check, index) => { check.checked = item.shares[index]; }); }); $("tip").value = data.tip; sync(); calculate(); };
     if (location.hash.startsWith("#split=")) { let data; try { data = JSON.parse(decodeURIComponent(location.hash.slice(7))); } catch (_) { data = null; } if (validShare(data)) { restoreShare(data); shareNote.textContent = "Shared snapshot opened. Create a new link after edits."; } else { shareNote.textContent = "Could not open this share link."; } }
 
+if (location.hash.startsWith("#split=") && shareNote.textContent.startsWith("Shared snapshot opened.")) { document.querySelectorAll(".form-panel input, .form-panel button, .form-panel select, .form-panel textarea").forEach(control => { control.disabled = true; }); shareNote.textContent = "View-only snapshot. The creator can edit the original split and share a new link."; }
+if (shareNote.textContent.startsWith("View-only snapshot.")) { document.querySelector(".form-panel .sub").textContent = "View-only shared bill."; document.querySelector(".intro p:last-child").textContent = "This shared bill is view-only."; $("shareSplit").hidden = true; }
 </script>
 
     </body>
